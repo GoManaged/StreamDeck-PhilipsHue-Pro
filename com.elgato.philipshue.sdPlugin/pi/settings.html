@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>com.elgato.philipshue.bridges</title>
+    <meta charset="UTF-8" />
+    <!-- Import style sheets -->
+    <link rel="stylesheet" type="text/css" href="css/sdpi.css" />
+    <style>
+        :root {
+            --sdpi-bgcolor: #2D2D2D;
+            --sdpi-background: #3D3D3D;
+            --sdpi-color: #d8d8d8;
+            --sdpi-bordercolor_orig: #3a3a3a;
+            --sdpi-bordercolor: rgba(192, 192, 192, .1);
+            --sdpi-buttonbordercolor: #969696;
+            --sdpi-borderradius: 0px;
+            --sdpi-width: 224px;
+            --sdpi-fontweight: 500;
+            --sdpi-letterspacing: -0.25pt;
+        }
+
+        html {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .sdpi-item {
+            max-width: 100%;
+        }
+
+        input[type="range"].temperature::-webkit-slider-runnable-track,
+        input[type="range"].temperature::-webkit-slider-runnable-track {
+            height: 8px;
+            background: #979797;
+            border-radius: 4px;
+            background-image: linear-gradient(to right, #94d0ec, #ffb165);
+        }
+
+        .tooltip {
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .invisible {
+            visibility: hidden;
+        }
+
+        .sdpi-item[type="checkbox"]>.sdpi-item-value>* {
+            margin-top: 0px;
+        }
+
+        .sdpi-item-value.select,
+        .sdpi-item-value>select {
+            margin-right: 0px;
+            margin-left: 4px;
+            padding: 0px 4px;
+        }
+
+        .sdpi-item-value.select option {
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        optgroup:not(option) {
+            font-weight: 300;
+            font-style: italic;
+            color: #cccccc;
+        }
+
+        optgroup option {
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        /* .sdpi-item-value.select option.noline:disabled { */
+        .sdpi-item-value.select option.noline:disabled {
+            font-size: 4px;
+            color: blue;
+            background-color: transparent;
+        }
+
+        .sdpi-item-value.select option:disabled {
+            color: #555;
+            font-size: 0.5px;
+        }
+
+        .sdpi-item[type="radio"]:first-of-type,
+        .sdpi-item[type="checkbox"]:first-of-type {
+            margin-top: 0px;
+        }
+
+        .kc_icon {
+            width: 16px;
+            height: 16px;
+            background: var(--sdpi-background) url(./css/close.svg) no-repeat 96% center !important;
+            -webkit-transition-duration: .1s;
+            transition-duration: .1s;
+            z-index: 1000;
+            opacity: .7;
+        }
+
+        .showfeedback {
+            color: #c9c9c9;
+            opacity: .7;
+        }
+
+        .kc_icon:hover {
+            opacity: 1;
+        }
+
+        .kc_icon:active {
+            opacity: 0.4;
+        }
+
+        .kc_search {
+            pointer-events: none !important;
+            background: var(--sdpi-background) url(./css/search.svg) no-repeat 96% center !important;
+        }
+
+        .kc_close {
+            background: var(--sdpi-background) url(./css/close.svg) no-repeat 96% center !important;
+        }
+
+        .kc_question {
+            margin-left: 8px;
+            background: transparent url(./css/questionmark.svg) no-repeat right center !important;
+        }
+
+        .kc_sort {
+            width: 24px;
+            height: 24px;
+            display: inline-block;
+            background: transparent url(./css/sort.svg) no-repeat right center !important;
+        }
+
+        .kc_sort.desc {
+            /* rotate: 180deg; */
+            transform: scaleY(-1);
+        }
+
+        #listView {
+            padding: 8px;
+        }
+
+        li,
+        .listEntry {
+            padding: 8px;
+            border-bottom: 1px solid var(--sdpi-bordercolor);
+            cursor: pointer;
+            text-align: left;
+            list-style: none;
+            font-size: 10pt;
+            border-radius: 10px;
+            margin-bottom: 4px;
+        }
+
+        .listEntry>* {
+            display: flex;
+            align-items: flex-start;
+            pointer-events: none;
+        }
+
+        .listEntry>div>*:not(.heading) {
+            color: #dedede;
+            flex: 4;
+        }
+
+        .listEntry .heading {
+            width: 22%;
+            text-align: right;
+            padding-right: 10px;
+            /* font-weight: bold; */
+            user-select: none;
+            flex: 1;
+        }
+
+        h1 {
+            margin: 0;
+            padding: 12px;
+            font-size: 15pt;
+            background: #191919;
+            text-align: left;
+        }
+
+
+        .sdpi-wrapper {
+            height: calc(100% - 96px) !important;
+        }
+
+        button {
+            user-select: none;
+        }
+
+        #remove.disabled {
+            opacity: .5;
+            color: #666;
+            cursor: not-allowed;
+            pointer-events: none;
+
+        }
+
+        .vSpacer {
+            min-width: 50%;
+        }
+
+        .footer {
+            display: flex;
+            padding-left: 6px;
+            padding-right: 4px;
+            justify-content: flex-end;
+
+        }
+
+        .footer button {
+            font-size: 10pt;
+            color: white;
+            margin: 0px 12px;
+            min-width: 120px;
+        }
+        #info {
+            position: absolute;
+            bottom: 64px;
+            left: 10px;
+            right: 10px;
+            padding: 0px 16px;
+            background: #282222;
+            color: white;
+            font-style: italic;
+            border-radius: 5px;
+        }
+    </style>
+
+    <script src="js/dynamic-styles.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/tooltips.js"></script>
+
+    <!-- <script src="js/main.js"></script> -->
+</head>
+
+<body onload='initView()'>
+    <div class="sdpi-content">
+        <h1>Bridges</h1>
+    </div>
+    <div class="sdpi-wrapper" id="listView"></div>
+    <div class="sdpi-item-b footer">
+        <button id="undo" disabled="disabled" onclick="undo()" class="invisible" value="remove">Undo Remove</button>
+        <button id="remove" disabled="disabled" onclick="remove()" class="disabled" value="remove">Remove Bridge</button>
+    </div>
+    <!-- <div id="info"><h4>Beta-Info</h4><p>Please note: clicking any of the buttons does nothing but simulating how such a feature could work!</p><p>Re-selecting the action in the Property Inspector restores the previous state</p></div> -->
+    <div id="info">
+        <p>Please note: clicking any of the buttons does not deactivate or disconnect the bridge, but just remove it from the settings.</p>
+        <p>The changes take effect on the next launch of Stream Deck.</p>
+    </div>
+    <script>
+        let globalSettingsCopy = structuredClone(globalSettings);
+        const globalSettingsSafe = structuredClone(globalSettings);
+
+        const sendEventToPI = (jsnEvent) => {
+            console.log('Sending event to PI', jsnEvent);
+            window.opener?.postMessage(jsnEvent, '*');
+        };
+
+        // received from: sendMessageToWindowOpener
+        const messageFromWindow = (evt) => {
+            console.log("got message from PI", evt.data?.event, evt.data);
+            if(!evt.data) return;
+            const event = evt.data.event;
+            const data = evt.data.data;
+            switch(event) {
+                case 'updateData':
+                    if(!data) {
+                        console.log('UpdateData got no data. Use global bridges:', globalSettings.bridges);
+                        globalSettingsCopy.bridges = structuredClone(globalSettings.bridges);
+                        initView(true);
+                        handleUndo(true);
+                    } else if(data == -1) {
+                        console.log('UpdateData got -1. Restoring previous bridges...', data !== null, data);
+                        globalSettingsCopy = structuredClone(globalSettingsSafe);
+                        initView(true);
+                        handleUndo(true);
+                        sendEventToPI({
+                            event: 'updateGlobalSettings',
+                            data: globalSettingsCopy
+                        });
+                    } else if(data && typeof data == 'object' && Object.keys(data).length > 0) {
+                        console.log('Updating data', data !== null, data);
+                        handleUndo(false);
+                    }
+
+                    break;
+            }
+        };
+
+        window.addEventListener('message', messageFromWindow);
+
+        function handleUndo(disable) {
+            const el = document.querySelector('#undo');
+            console.log('handleUndo', disable, el)
+
+            if(el) {
+                if(disable) {
+                    el.classList.add('invisible');
+                    el.setAttribute('disabled', 'disabled');
+                } else {
+                    el.classList.remove('invisible');
+                    el.removeAttribute('disabled');
+                }
+            }
+        }
+
+        function getSelected() {
+            let id = undefined;
+            document.querySelectorAll('#listView li.selected').forEach(item => {
+                id = item.id;
+            });
+            const el = document.getElementById('remove');
+            if(el) {
+                if(id) {
+                    el.classList.remove('disabled');
+                    el.removeAttribute('disabled');
+                } else {
+                    el.setAttribute('disabled', 'disabled');
+                    el.classList.add('disabled');
+                }
+
+            }
+        }
+
+        function undo() {
+            console.log('Undoing');
+            sendEventToPI({
+                event: 'undoRemoveBridge',
+                id: 0
+            });
+            globalSettingsCopy.bridges = structuredClone(globalSettings.bridges);
+            initView(true);
+            handleUndo(true);
+        }
+
+        function remove() {
+            document.querySelectorAll('#listView li.selected').forEach(item => {
+                console.log('Removing', item.id);
+                if(confirm('Are you sure you want to remove this bridge?')) {
+                    // Save it!
+                    delete globalSettingsCopy.bridges[ item.id ];
+                    console.log('Removed.');
+                    initView(true);
+                    sendEventToPI({
+                        event: 'removeBridge',
+                        id: item.id
+                    });
+                } else {
+                    // Do nothing
+                    console.log('Not removed.');
+                }
+            });
+        }
+
+        function initView(removeEntries = false) {
+            const o = document.getElementById('listView');
+            if(!o) {
+                console.error('Could not find listView');
+                return;
+            }
+            if(removeEntries) {
+                while(o.firstElementChild) {
+                    o.firstElementChild.remove();
+                }
+            }
+            // while(o.firstElementChild) {
+            //     o.firstElementChild.remove();
+            // }
+
+            const createListEntry = (id, ip, username) => {
+                const html = `
+                <li class="listEntry" id="${id}">
+                    <div class="title"><span class="heading">Bridge id:</span><span class="content">${id}</span></div>
+                    <div class="subtitle"><span class="heading">Address:</span><span class="content">${ip}</span></div>
+                    <div class="username"><span class="heading">Username:</span><span class="content">${username}</span></div>
+                    </li>`;
+                o.innerHTML += html;
+            };
+
+            Object.values(globalSettingsCopy.bridges).forEach(bridge => {
+                createListEntry(bridge.id, bridge.ip, bridge.username);
+            });
+
+            o.addEventListener('click', (e) => {
+                const listItems = document.querySelectorAll('#listView li');
+                listItems.forEach(item => {
+                    item.classList.remove('selected');
+                });
+
+                if(e.target.tagName === 'LI') {
+                    if(e.target.classList.contains('selected')) {
+                        e.target.classList.remove('selected');
+                    } else {
+                        e.target.classList.add('selected');
+                    }
+                }
+                getSelected();
+            });
+
+            getSelected();
+        }
+
+    </script>
+
+</body>
+
+</html>

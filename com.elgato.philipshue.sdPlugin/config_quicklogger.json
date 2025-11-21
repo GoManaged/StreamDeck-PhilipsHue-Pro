@@ -1,0 +1,47 @@
+{
+    "_info": "use the 'use' property to enable logging and define your loggers.",
+    "_info_showMatches": "set to true to only apply dbg to the found matches, false to hide found matches.",
+    "use": "noclientrequests",
+    "showMatches": false,
+    "includeTimeStamps": true,
+    "logToFile": true,
+    "empty": {},
+    "padElements": 24,
+    "noclientrequests": {
+        "xxPhilipsHueClient": "startsWith",
+        "PhilipsHueMessageParser": "startsWith",
+        "Discovery": "startsWith"
+    },
+    "logbridge2": {
+        "001788fffe21beba": "includes",
+        "ping monitor": "includes",
+        "PhilipsHue": "eq",
+        "TextScrollerAction": "startsWith"
+    },
+    "loggers": {
+        "ToggleAction": "startsWith",
+        "AdjustBrightnessAction": "startsWith",
+        "TextScrollerAction": "startsWith",
+        "Registration": "startsWith",
+        "PhilipsHue": "eq",
+        "index.js": "startsWith"
+    },
+    "loggers2": {
+        "AdjustBrightnessAction 37c2b7806f9024b638388a6f095b2bf9": "startsWith",
+        "PhilipsHueBridge": "startsWith",
+        "PhilipsHueClient": "startsWith"
+    },
+    "loggersForTesting": {
+        "PhilipsHueAction": "debug",
+        "ToggleAction": "startsWith",
+        "PhilipsHueBridge ecb5fafffe907972": "debug",
+        "StreamDeckAction": "debug",
+        "QuickLogger": "debug",
+        "AdjustBrightnessAction": "startsWith",
+        "ecb5fafffe907972": "endsWith",
+        "nigeriaPhone": "regex : ^(\\+?234|0)[789]\\d{9}$",
+        "someCharacters": "regex : \\bignoreme\\b",
+        "weekdays": "regex:^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)",
+        "elgato": "regex:^(https?://)?([a-z0-9]+([-.]{1}[a-z0-9]+)*.[a-z]{2,5})(:[0-9]{1,5})?(/.*)?$"
+    }
+}

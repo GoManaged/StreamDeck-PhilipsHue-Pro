@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>com.elgato.philipshue.lights</title>
+    <meta charset="UTF-8" />
+    <!-- Import style sheets -->
+    <link rel="stylesheet" type="text/css" href="css/sdpi.css" />
+    <style>
+        :root {
+            --sdpi-bgcolor: #2D2D2D;
+            --sdpi-background: #3D3D3D;
+            --sdpi-color: #d8d8d8;
+            --sdpi-bordercolor_orig: #3a3a3a;
+            --sdpi-bordercolor: rgba(192, 192, 192, .1);
+            --sdpi-buttonbordercolor: #969696;
+            --sdpi-borderradius: 0px;
+            --sdpi-width: 224px;
+            --sdpi-fontweight: 500;
+            --sdpi-letterspacing: -0.25pt;
+            --sdpi-highlight: #0b0b59;
+            --sdpi-border-left: 1px solid rgba(255, 255, 255, .2);
+            --sdpi-list-entry-height: 60px;
+        }
+
+        html {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .sdpi-item {
+            max-width: 100%;
+        }
+
+        input[type="range"].temperature::-webkit-slider-runnable-track,
+        input[type="range"].temperature::-webkit-slider-runnable-track {
+            height: 8px;
+            background: #979797;
+            border-radius: 4px;
+            background-image: linear-gradient(to right, #94d0ec, #ffb165);
+        }
+
+        .tooltip {
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .invisible {
+            visibility: hidden;
+        }
+
+        .sdpi-item[type="checkbox"]>.sdpi-item-value>* {
+            margin-top: 0px;
+        }
+
+        .sdpi-item-value.select,
+        .sdpi-item-value>select {
+            margin-right: 0px;
+            margin-left: 4px;
+            padding: 0px 4px;
+        }
+
+        .sdpi-item-value.select option {
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        optgroup:not(option) {
+            font-weight: 300;
+            font-style: italic;
+            color: #cccccc;
+        }
+
+        optgroup option {
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        /* .sdpi-item-value.select option.noline:disabled { */
+        .sdpi-item-value.select option.noline:disabled {
+            font-size: 4px;
+            color: blue;
+            background-color: transparent;
+        }
+
+        .sdpi-item-value.select option:disabled {
+            color: #555;
+            font-size: 0.5px;
+        }
+
+        .sdpi-item[type="radio"]:first-of-type,
+        .sdpi-item[type="checkbox"]:first-of-type {
+            margin-top: 0px;
+        }
+
+        .kc_icon {
+            width: 16px;
+            height: 16px;
+            background: var(--sdpi-background) url(./css/close.svg) no-repeat 96% center !important;
+            -webkit-transition-duration: .1s;
+            transition-duration: .1s;
+            z-index: 1000;
+            opacity: .7;
+        }
+
+        .showfeedback {
+            color: #c9c9c9;
+            opacity: .7;
+        }
+
+        .kc_icon:hover {
+            opacity: 1;
+        }
+
+        .kc_icon:active {
+            opacity: 0.4;
+        }
+
+        .kc_search {
+            pointer-events: none !important;
+            background: var(--sdpi-background) url(./css/search.svg) no-repeat 96% center !important;
+        }
+
+        .kc_close {
+            background: var(--sdpi-background) url(./css/close.svg) no-repeat 96% center !important;
+        }
+
+        .kc_question {
+            margin-left: 8px;
+            background: transparent url(./css/questionmark.svg) no-repeat right center !important;
+        }
+
+        .kc_sort {
+            width: 24px;
+            height: 24px;
+            display: inline-block;
+            background: transparent url(./css/sort.svg) no-repeat right center !important;
+        }
+
+        .kc_sort.desc {
+            /* rotate: 180deg; */
+            transform: scaleY(-1);
+        }
+
+        #listView {
+            padding: 8px;
+        }
+
+        li,
+        .listEntry {
+            padding: 8px;
+            border-bottom: 1px solid var(--sdpi-bordercolor);
+            cursor: pointer;
+            text-align: left;
+            font-size: 10pt;
+            border-radius: 10px;
+            margin-bottom: 4px;
+            list-style: decimal;
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        .listEntry>* {
+            /* display: flex;
+            align-items: flex-start; */
+            pointer-events: none;
+            color: #dedede;
+            font-weight: normal;
+            font-style: normal;
+
+        }
+
+        /* .listEntry>div>*:not(.heading) {
+            color: #dedede;
+        } */
+
+
+        .listEntry .heading {
+            padding-right: 10px;
+            user-select: none;
+            color: #9a9a9a;
+            flex: 4;
+            white-space: nowrap;
+        }
+
+        .listEntry .content {
+            flex: 6;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+
+        }
+
+        .listEntry.heading.bold,
+        .listEntry .heading.bold {
+            font-weight: bold;
+            font-style: italic;
+            color: #aaa;
+        }
+
+        .flex-name {
+            font-weight: bold;
+        }
+
+        .flex-id {
+            color: #999;
+            font-size: 8pt;
+            font-weight: normal;
+            font-style: normal;
+            margin-left: 16px;
+        }
+
+        .flex-name,
+        .flex-id {
+            display: inline-flex;
+            white-space: nowrap;
+            line-height: 22px;
+            ;
+
+
+        }
+
+        .window-title {
+            display: flex;
+            align-items: center;
+            background: #191919;
+            gap: 20px;
+        }
+
+        .bridge-name {
+            font-size: 15pt;
+        }
+
+        .bridge-ip::before {
+            content: 'ip: ';
+        }
+
+        .bridge-id::before {
+            content: 'id: ';
+        }
+
+        h1 {
+            margin: 0;
+            padding: 12px;
+            font-size: 15pt;
+            text-align: left;
+            margin-right: 16px;
+        }
+
+        .sdpi-wrapper {
+            height: calc(100% - 96px) !important;
+        }
+
+        button {
+            user-select: none;
+        }
+
+        #okbutton.disabled {
+            opacity: .5;
+            color: #666;
+            cursor: not-allowed;
+            pointer-events: none;
+
+        }
+
+        .vSpacer {
+            min-width: 50%;
+        }
+
+        .footer {
+            display: flex;
+            padding-left: 6px;
+            padding-right: 4px;
+            justify-content: flex-end;
+
+        }
+
+        .footer button {
+            font-size: 10pt;
+            color: white;
+            margin: 0px 12px;
+            min-width: 120px;
+        }
+
+        #info {
+            position: absolute;
+            bottom: 64px;
+            left: 10px;
+            right: 10px;
+            padding: 0px 16px;
+            background: #282222;
+            color: white;
+            font-style: italic;
+            border-radius: 5px;
+        }
+
+        .listEntry {
+            height: var(--sdpi-list-entry-height);
+            overflow-y: hidden;
+        }
+
+        /* .listEntry >.item  {
+            font-weight: bold;
+            font-style: italic;
+        } */
+
+        .listEntry.selected {
+            height: 80%;
+            overflow-y: scroll;
+        }
+
+        .group_0 {
+            padding-left: 12px;
+            border-left: var(--sdpi-border-left);
+        }
+
+        .group_1 {
+            padding-left: 24px;
+            border-left: var(--sdpi-border-left);
+        }
+
+        .group_2 {
+            padding-left: 36px;
+            border-left: var(--sdpi-border-left);
+        }
+
+        .group_3 {
+            padding-left: 48px;
+            border-left: var(--sdpi-border-left);
+        }
+
+        .list-item {
+            display: flex;
+            padding: 2px 0px;
+        }
+
+        .list-item-title {
+            display: inline-flex;
+            white-space: nowrap;
+        }
+
+        .textarea {
+            padding: 8px !important;
+            position: absolute;
+            top: 60px;
+            left: 20px;
+            width: calc(100% - 60px);
+            height: calc(100% - 180px);
+            display: none;
+        }
+    </style>
+
+    <script src="js/dynamic-styles.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/tooltips.js"></script>
+
+    <!-- <script src="js/main.js"></script> -->
+</head>
+
+<body onload='initView()'>
+    <div class="sdpi-content window-title">
+        <h1 id="bridge_id">Lights</h1>
+        <div class="bridge-name"></div>
+        <div class="bridge-data">
+            <div class="bridge-ip">Click on an item to copy the data</div>
+            <div class="bridge-id">Click on an item to copy the data</div>
+        </div>
+        <div class="current-data-source"></div>
+    </div>
+    <div class="sdpi-wrapper" id="listView"></div>
+    <div class="sdpi-item-b footer">
+        <button id="toggledata" onclick="toggleData()" value="toggledata">Toggle Data</button>
+        <button id="okbutton" disabled="disabled" onclick="okButtonClicked(event)" class="disabled" value="okbutton">Copy Selection</button>
+    </div>
+    <textarea class="textarea" id="copyText"></textarea>
+
+    <script>
+        /** NOTE:
+         * cache is the stored data from the plugin (sent by property inspector when opening the window)
+         * rawData is the unmodified/raw data from the bridge (sent by property inspector when opening the window)
+         */
+
+        let DISPLAYDATA = [];
+        let curData = null;
+        let hasEventListener = false;
+
+        function removeSelected() {
+            const listItems = document.querySelectorAll('#listView li');
+            listItems.forEach(item => {
+                item.classList.remove('selected');
+                item.scrollTo(0, 0);
+            });
+        }
+
+        function getSelected() {
+            const el = document.getElementById('okbutton');
+            if(el) {
+                const id = document.querySelector('#listView li.selected');
+                if(id) {
+                    el.classList.remove('disabled');
+                    el.removeAttribute('disabled');
+                } else {
+                    el.setAttribute('disabled', 'disabled');
+                    el.classList.add('disabled');
+                }
+            }
+        }
+
+        // async function writeClipboardText() {
+        //     try {
+        //         await navigator.clipboard.writeText(text);
+        //     } catch(error) {
+        //         console.error(error.message);
+        //     }
+        // }
+
+
+        const copyTextEl = document.querySelector('#copyText');
+
+        let copyTextProxy = new Proxy({}, {
+            set: function(target, prop, value) {
+                target[ prop ] = value;
+                copyTextEl.value = value;
+                copyTextEl.style.display = value?.length > 0 ? 'block' : 'none';
+                return true;
+            }
+        });
+
+        copyTextEl.addEventListener('change', (e) => {
+            copyTextProxy.value = e.target.value;
+        });
+
+        document.querySelector('textarea').addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+        });
+
+        // close the textarea when clicking outside of it
+        document.body.addEventListener('click', (e) => {
+            copyTextProxy.value = '';
+        });
+
+        async function okButtonClicked(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const sel = document.querySelector('#listView li.selected');
+            if(sel?.dataset?.data) {
+                const data = decodeURIComponent(sel.dataset.data);
+                copyTextProxy.value = data;
+            }
+        }
+
+        const createDiv = (k, v, p) => {
+            return `<div class="list-item ${k}"><span class="heading ${v == undefined ? 'bold' : ''}">${p}:</span><span class="content">${v == undefined ? '' : v}</span></div>`;
+        };
+
+        const createListRow = (e, idx, prop) => {
+            let outHtml = '';
+            const div = Object.entries(e).forEach(([ k, v ]) => {
+                if(v == undefined) v = {};
+                if(typeof v === 'object') {
+                    outHtml += createDiv(k, undefined, k);
+                    outHtml += `<div class="group_${idx} wasObject">${createListRow(v, idx + 1, k)}</div>`;
+                } else {
+                    outHtml += createDiv(k, v, k);
+                }
+            });
+            return outHtml;
+        };
+
+        function toggleData() {
+            removeSelected();
+            if(curData == rawData) {
+                loadData(cache);
+            } else {
+                loadData(rawData);
+            }
+        }
+
+        function loadData(inData) {
+
+            const o = document.getElementById('listView');
+            if(!o) {
+                console.error('Could not find listView');
+                return;
+            }
+
+            if(inData !== undefined) {
+                curData = inData;
+                if(!inData.hasOwnProperty('light')) {
+                    DISPLAYDATA = inData.filter(r => r.type === 'light');
+                } else if(inData.hasOwnProperty('light') && Object.keys(inData.light).length > 0) {
+                    DISPLAYDATA = inData.hasOwnProperty('light') ? inData.light : Object.values(inData).reduce((c, o) => { return Object.values(o.light).concat(c); }, []);
+                }
+            } else {
+                if(rawData && !rawData.hasOwnProperty('light')) {
+                    curData = rawData;
+                    DISPLAYDATA = rawData.filter(r => r.type === 'light');
+                } else if(cache && cache.hasOwnProperty('light') && Object.keys(cache.light).length > 0) {
+                    curData = cache;
+                    DISPLAYDATA = cache.hasOwnProperty('light') ? cache.light : Object.values(cache).reduce((c, o) => { return Object.values(o.light).concat(c); }, []);
+                }
+            }
+
+            const cds = document.querySelector('.current-data-source');
+            cds && (cds.textContent = curData == cache ? 'CACHE' : 'RAW');
+
+            const html = Object.values(DISPLAYDATA).map(e => {
+                return `<li class="listEntry heading bold" id="${e.id}" data-data="${encodeURIComponent(JSON.stringify(e, null, 2))}">
+                    <div class="list-item-title"><div class="flex-name">${e.name || e.metadata?.name}:</div><div class="flex-id">${e.id}</div></div>
+                    ${createListRow(e, 0, '')}
+                    </li>`;
+            }).join('');
+
+            o.innerHTML = html;
+        }
+
+        function initView(removeEntries = false, inData = undefined) {
+            let rowCount = 0;
+            const o = document.getElementById('listView');
+            if(!o) {
+                console.error('Could not find listView');
+                return;
+            }
+
+            if(removeEntries) {
+                while(o.firstElementChild) {
+                    o.firstElementChild.remove();
+                }
+            }
+
+            loadData(inData);
+            if(cache) {
+                document.querySelector('.bridge-name').textContent = cache.name;
+                document.querySelector('.bridge-ip').textContent = cache.ip;
+                document.querySelector('.bridge-id').textContent = cache.id;
+            }
+
+            if(hasEventListener == false) {
+                hasEventListener = true;
+                o.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const isSelected = e.target.classList.contains('selected');
+
+                    removeSelected();
+
+                    if(e.target.tagName === 'LI') {
+                        if(e.target.classList.contains('selected')) {
+                            e.target.classList.remove('selected');
+                        } else {
+                            if(!isSelected) e.target.classList.add('selected');
+                        }
+                    }
+                    getSelected();
+                });
+            }
+
+            getSelected();
+        }
+
+    </script>
+
+</body>
+
+</html>

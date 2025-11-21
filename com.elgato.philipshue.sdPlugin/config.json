@@ -1,0 +1,41 @@
+{
+    "HUE": {
+        "switchDeviceOnIfOff": true,
+        "reconnectAfterSleep": true,
+        "checkLegacyVersion": true
+    },
+    "SVGIcon": {
+        "useColor": true,
+        "textPosition": 104, 
+        "showSlider": true,
+        "sliderTop": 120,
+        "fontSize": 28,
+        "fontWeight": "bold",
+        "showSceneColorTags": false,
+        "showHueMiniIcons": true,
+        "suffixForIcon": "%",
+        "hueMiniIconPosition": "6 4",
+        "actionOnColor": "#131318",
+        "showDebugColors": false
+    },
+    "Discovery": {
+        "startupDelay": 1,
+        "timeout": 8
+    },
+    "Connection": {
+        "restart": 1,
+        "allowRemoteAccess": true
+    },
+    "Logger": {
+        "logRequestsToSeparateFile": true,
+        "logResponse": true,
+        "doNotRedactCertificates": true
+    },
+    "Debug": {
+        "logSendToPropertyInspectorPayload": false,
+        "installPIDebugExtensions": false,
+        "readLocalGlobalSettings": "2024-06-26",
+        "settingsTransferPort": 61380
+    }
+}
+

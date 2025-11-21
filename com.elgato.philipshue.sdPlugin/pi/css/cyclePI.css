@@ -1,0 +1,82 @@
+/**
+@file      cyclePI.css
+@brief     Philips Hue Plugin
+@copyright (c) 2019, Corsair Memory, Inc.
+@license   This source code is licensed under the MIT-style license found in the LICENSE file.
+*/
+
+#cycle-buttons .sdpi-item-value {
+    font-size: 0;
+}
+
+#cycle-buttons button {
+    min-width: 36px;
+    min-height: 19px !important;
+    height: 19px !important;
+    display: inline-block;
+    margin: 0 6px 0 2px;
+    padding: 0;
+    border-radius: 5px;
+    opacity: .6
+}
+
+#cycle-buttons button:hover {
+    opacity: 1
+}
+
+.plus {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath fill='%23FFF' fill-rule='evenodd' d='M5 0v4h4v1H5v4H4V5H0V4h4V0h1Z'/%3E%3C/svg%3E") no-repeat center;
+    background-color: var(--sdpi-background);
+}
+
+.minus {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='1'%3E%3Cpath fill='%23FFF' fill-rule='evenodd' d='M0 0h9v1H0z'/%3E%3C/svg%3E") no-repeat center;
+    background-color: var(--sdpi-background);
+}
+
+#color-input-container div.sdpi-item-value {
+    font-size: 0;
+}
+
+#color-input-container input[type='color'] {
+    margin: 0 4px 0 0;
+    padding: 0;
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    min-height: 26px;
+}
+
+#color-input-container span:nth-child(5n) input {
+    margin-right: 0;
+}
+
+#color-input-container span:nth-child(5n):after {
+    content: ' ';
+    display: block;
+}
+
+input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+input[type="color"]::-webkit-color-swatch {
+    border: solid 1px #fff9;
+    border-radius: 40px;
+}
+
+.kc_minus,
+.kc_plus {
+    width: 20px;
+    height: 20px;
+    background: url(../assets/plus.svg) no-repeat center;
+    background-size: 100%;
+    margin-right: 10px;
+    margin-top: 2px;
+}
+
+.kc_minus {
+    background-image: url(../assets/minus.svg);
+}
+
+/* <svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><path fill="#FFF" fill-rule="evenodd" d="M5 0v4h4v1H5v4H4V5H0V4h4V0h1Z" /></svg> */

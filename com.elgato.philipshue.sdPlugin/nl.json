@@ -1,0 +1,148 @@
+{
+    "Name": "Philips Hue",
+    "Category": "Philips Hue",
+    "Description": "Bedien je Philips Hue verlichting.",
+    "com.elgato.philipshue.power": {
+        "Name": "Aan / Uit",
+        "Tooltip": "Zet lichten aan of uit.",
+        "States": [
+            {
+                "Name": "Aan"
+            },
+            {
+                "Name": "Uit"
+            }
+        ]
+    },
+    "com.elgato.philipshue.multi-state": {
+        "Name": "Schakel Lichten",
+        "Tooltip": "Zet lichten aan of uit.",
+        "Encoder": {
+            "TriggerDescription": {
+                "Rotate": "Selecteer apparaat",
+                "Push": "Licht Aan/Uit"
+            }
+        }
+    },
+    "com.elgato.philipshue.color": {
+        "Name": "Kleur Instellen",
+        "Tooltip": "Stel de kleur van je licht in."
+    },
+    "com.elgato.philipshue.cycle": {
+        "Name": "Kleur Wisselen",
+        "Tooltip": "Wissel tussen kleuren van je licht."
+    },
+    "com.elgato.philipshue.brightness": {
+        "Name": "Helderheid Instellen",
+        "Tooltip": "Stel de helderheid van je licht in.",
+        "Encoder": {
+            "TriggerDescription": {
+                "Rotate": "Helderheid Aanpssen",
+                "Push": "Schakel Lichten Aan/Uit"
+            }
+        }
+    },
+    "com.elgato.philipshue.brightness-rel": {
+        "Name": "Helderheid Aanpssen",
+        "Tooltip": "Pas de helderheid van je licht aan, ten opzichte van de huidige helderheid.",
+        "Encoder": {
+            "TriggerDescription": {
+                "Rotate": "Helderheid Aanpssen",
+                "Push": "Licht Aan/Uit"
+            }
+        }
+    },
+    "com.elgato.philipshue.temperature-rel": {
+        "Name": "Kleurtemperatuur Aanpassen",
+        "Tooltip": "Pas de kleurtemperatuur van je licht aan.",
+        "Encoder": {
+            "TriggerDescription": {
+                "Rotate": "Kleurtemperatuur Aanpassene",
+                "Push": "Licht Aan/Uit"
+            }
+        }
+    },
+    "com.elgato.philipshue.scene": {
+        "Name": "Kies Scène",
+        "Tooltip": "Kies een scène."
+    },
+    "Localization": {
+        "PI": {
+            "Bridge": "Hue Bridge",
+            "NoBridges": "Geen Hue Bridges",
+            "AddBridge": "Hue Bridge Toevoegen",
+            "RemoveBridge": "Hue Bridge Verwijderen",
+            "Lights": "Lichten",
+            "Group": "Groep",
+            "LightsTitle": "Lichten",
+            "GroupsTitle": "Groepen",
+            "NoLights": "Geen Lichten",
+            "NoGroups": "Geen Groepen",
+            "Color": "Kleur",
+            "Colors": "Kleuren",
+            "Temperature": "Temperatuur",
+            "Brightness": "Helderheid",
+            "Steps": "Stappen",
+            "Scene": "Scène",
+            "NoScenes": "Geen Scènes",
+            "Plugs": "Stekkers",
+            "Rooms": "Kamers",
+            "Zones": "Zones",
+            "Mini-Icon": "Mini-Icoon",
+            "Mini-Slider": "Mini-Schuifregelaar",
+            "Color-Tags": "Kleur-Labels",
+            "Show": "Toon",
+            "All": "Alles",
+            "Transfer Settings": "Instellingen Overdragen",
+            "NotFound": "%s niet gevonden",
+            "Light": "Licht",
+            "Plug": "Stekker",
+            "Room": "KAmer",
+            "Zone": "Zone",
+            "Restart": "Herstarten"
+        },
+        "Setup": {
+            "Intro": {
+                "Title": "Hue Bridge Toevoegen",
+                "Description": "Verbind met een Philips Hue Bridge om je lichten te bedienen.",
+                "Start": "Detecteer Hue Bridges",
+                "Manual": "Hue Bridge Manueel Toevoegen",
+                "Close": "Later"
+            },
+            "Discovery": {
+                "Title": "Hue Bridges Detecteren …",
+                "TitleNone": "Geen Hue Bridges Gevonden",
+                "TitleOne": "Één Hue Bridge Gevonden",
+                "TitleMultiple": "{{ number }} Hue Bridges Gevonden",
+                "DescriptionFound": "Start verbinding?",
+                "DescriptionNone": "Zorg ervoor dat je Hue Bridge is ingeschakeld en verbonden met je netwerk.",
+                "Pair": "Verbinden",
+                "Close": "Sluiten",
+                "Retry": "Probeer Opnieuw"
+            },
+            "Manual": {
+                "Title": "Hue Bridge Manueel Toevoegen",
+                "Description": "Voeg je Philips Hue Bridge manueel toe (via een IP-adres) aan je netwerk, indien auto-detectie niet wordt ondersteund.",
+                "IPAddress": "IP-adres van je Hue Bridge",
+                "Check": "Valideer invoer",
+                "Close": "Sluiten",
+                "Error": {
+                    "Empty": "Voeg het IP-adres van je Hue Bridge toe, aub.",
+                    "Invalid": "Het ingevoerde IP-adres heeft een ongeldig formaat. Controleer de ingevoerde informatie.",
+                    "Unreachable": "Hue Bridge is niet bereikbaar. Controleer het IP-adres, aub."
+                }
+            },
+            "Pairing": {
+                "Title": "Verbinden...",
+                "Description": "Gelieve op de Pushlink-knop te drukken op je Hue Bridge.",
+                "Close": "Sluiten",
+                "Retry": "Probeer Opnieuw"
+            },
+            "Save": {
+                "Title": "Hue Bridge Toegevoegd",
+                "Description": "De Hue Bridge werd succesvol verbonden.",
+                "Save": "Klaar"
+            }
+        }
+    }
+}

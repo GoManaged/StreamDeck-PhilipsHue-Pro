@@ -1,0 +1,192 @@
+{
+    "SDKVersion": 2,
+    "Author": "Elgato",
+    "CodePath": "index.js",
+    "Description": "Control your Philips Hue lights.",
+    "Name": "Philips Hue",
+    "UUID": "com.elgato.philipshue",
+    "Icon": "pluginIcon",
+    "URL": "https://www.elgato.com/gaming/stream-deck",
+    "Version": "2.0.0.48",
+    "Category": "Philips Hue",
+    "CategoryIcon": "assets/category",
+    "Software": {
+        "MinimumVersion": "6.4"
+    },
+    "Nodejs": {
+        "Version": "20",
+        "Debug": "--inspect=9246"
+    },
+    "OS": [
+        {
+            "Platform": "mac",
+            "MinimumVersion": "10.11"
+        },
+        {
+            "Platform": "windows",
+            "MinimumVersion": "10"
+        }
+    ],
+    "Actions": [
+        {
+            "Icon": "actions/onoff/actionimage",
+            "Name": "DebugAction",
+            "States": [
+                {
+                    "Image": "actions/onoff/off"
+                }
+            ],
+            "VisibleInActionsList": false,
+            "Tooltip": "DEBUG",
+            "UUID": "com.elgato.philipshue.debug",
+            "Controllers": [
+                "Encoder"
+            ]
+        },
+        {
+            "Icon": "actions/onoff/actionimage",
+            "Name": "Power",
+            "States": [
+                {
+                    "Image": "actions/onoff/on"
+                },
+                {
+                    "Image": "actions/onoff/off"
+                }
+            ],
+            "Tooltip": "Turn lights on or off.",
+            "UUID": "com.elgato.philipshue.power"
+        },
+        {
+            "Controllers": [
+                "Encoder"
+            ],
+            "Encoder": {
+                "TriggerDescription": {
+                    "Rotate": "Select Device",
+                    "Push": "Light on/off"
+                }
+            },
+            "Icon": "actions/multi-state/actionimage",
+            "Name": "Toggle Lights",
+            "States": [
+                {
+                    "Image": "actions/multi-state/keyimage"
+                }
+            ],
+            "Tooltip": "Toggle lights on and off.",
+            "UUID": "com.elgato.philipshue.multi-state",
+            "SupportedInMultiActions": false
+        },
+        {
+            "Controllers": [
+                "Keypad"
+            ],
+            "Icon": "actions/brightness-set/actionimage",
+            "Name": "Set Brightness",
+            "States": [
+                {
+                    "Image": "actions/brightness-set/keyimage"
+                }
+            ],
+            "Tooltip": "Set the brightness of your light.",
+            "UUID": "com.elgato.philipshue.brightness"
+        },
+        {
+            "Controllers": [
+                "Keypad",
+                "Encoder"
+            ],
+            "Encoder": {
+                "TriggerDescription": {
+                    "Rotate": "Adjust Brightness",
+                    "Push": "Toggle Light on/off"
+                },
+                "layout": "$B1"
+            },
+            "Icon": "actions/brightness-adjust/actionimage",
+            "Name": "Adjust Brightness",
+            "States": [
+                {
+                    "Image": "actions/brightness-adjust/keyimage"
+                }
+            ],
+            "Tooltip": "Set the brightness of your light.",
+            "UUID": "com.elgato.philipshue.brightness-rel"
+        },
+        {
+            "Controllers": [
+                "Keypad"
+            ],
+            "Icon": "actions/temperature-set/actionimage",
+            "Name": "Set Temperature",
+            "States": [
+                {
+                    "Image": "actions/temperature-set/keyimage"
+                }
+            ],
+            "Tooltip": "Set the temperature of your light.",
+            "UUID": "com.elgato.philipshue.temperature"
+        },
+        {
+            "Controllers": [
+                "Keypad",
+                "Encoder"
+            ],
+            "Encoder": {
+                "TriggerDescription": {
+                    "Rotate": "Adjust Temperature",
+                    "Push": "Toggle Light on/off"
+                },
+                "layout": "$B1"
+            },
+            "Icon": "actions/temperature-adjust/actionimage",
+            "Name": "Adjust Temperature",
+            "States": [
+                {
+                    "Image": "actions/temperature-adjust/keyimage"
+                }
+            ],
+            "Tooltip": "Adjust the temperature of your light.",
+            "UUID": "com.elgato.philipshue.temperature-rel"
+        },
+        {
+            "Controllers": [
+                "Keypad"
+            ],
+            "Icon": "actions/color-set/actionimage",
+            "Name": "Set Color",
+            "States": [
+                {
+                    "Image": "actions/color-set/keyimage"
+                }
+            ],
+            "Tooltip": "Set the color of your light.",
+            "UUID": "com.elgato.philipshue.color"
+        },
+        {
+            "Icon": "actions/color-cycle/actionimage",
+            "Name": "Color Cycle",
+            "States": [
+                {
+                    "Image": "actions/color-cycle/keyimage"
+                }
+            ],
+            "Tooltip": "Cycle between colors of your light.",
+            "UUID": "com.elgato.philipshue.cycle"
+        },
+        {
+            "Icon": "actions/scene-set/actionimage",
+            "Name": "Set Scene",
+            "States": [
+                {
+                    "Image": "actions/scene-set/keyimage"
+                }
+            ],
+            "Tooltip": "Set a scene.",
+            "UUID": "com.elgato.philipshue.scene"
+        }
+    ],
+    "PropertyInspectorPathb": "@deleted action/property-inspector/inspector.html",
+    "PropertyInspectorPath": "pi/index.html"
+}

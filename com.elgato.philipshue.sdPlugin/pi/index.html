@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>com.elgato.philipshue.pi</title>
+    <meta charset="UTF-8" />
+    <!-- Import style sheets -->
+    <link rel="stylesheet" type="text/css" href="css/sdpi.css" />
+    <style>
+        :root {
+            --sdpi-bgcolor: #2D2D2D;
+            --sdpi-background: #3D3D3D;
+            --sdpi-color: #d8d8d8;
+            --sdpi-bordercolor_orig: #3a3a3a;
+            --sdpi-bordercolor: rgba(192, 192, 192, .1);
+            --sdpi-buttonbordercolor: #969696;
+            --sdpi-borderradius: 0px;
+            --sdpi-width: 224px;
+            --sdpi-fontweight: 500;
+            --sdpi-letterspacing: -0.25pt;
+        }
+
+        html {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        input[type="range"].temperature::-webkit-slider-runnable-track,
+        input[type="range"].temperature::-webkit-slider-runnable-track {
+            height: 8px;
+            background: #979797;
+            border-radius: 4px;
+            background-image: linear-gradient(to right, #94d0ec, #ffb165);
+        }
+
+        /*
+        input[type="radio"]+label, input[type="checkbox"]+label {
+            font-weight: 500;
+            font-size: 10pt;
+        }
+*/
+        /* .sdpi-item-value.select>option,
+        .sdpi-item-value>select>option {
+            min-height: 26px;
+
+        } */
+
+        .resource smaller,
+        .small {
+            padding-top: 18px;
+        }
+
+        .small,
+        smaller {
+            color: #555;
+            font-size: 11px;
+        }
+
+        .tooltip {
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        label>smaller {
+            display: none;
+        }
+
+        summary label>smaller,
+        label:hover>smaller {
+            display: inline;
+            /* position: absolute;   */
+            line-height: 22px;
+            margin-left: 4px;
+        }
+
+        .resource {
+            position: relative;
+            z-index: 1;
+            max-height: 26px;
+            min-height: 16px;
+            height: 20px;
+            border-radius: 5px;
+            padding: 0px;
+            padding-left: 20px;
+        }
+
+        .resource.sdpi-item {
+            min-height: 16px;
+        }
+
+        .resourceType:nth-child(odd) details {
+            background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .sdpi-item.resourceType {
+            min-height: 24px;
+        }
+
+        .sdpi-item .resourceType details,
+        .resourceType details {
+            /* border-bottom: 1px solid var(--sdpi-bordercolor);
+            border-top: 1px solid blue; */
+            padding-bottom: 4px;
+            padding-right: 4px;
+            padding-left: 8px;
+            padding-top: 2px;
+            margin-bottom: 0px;
+            margin-top: 2px;
+            min-height: 16px !important;
+            width: 100%;
+        }
+
+        .resourceType .sdpi-item-label {
+            white-space: nowrap;
+            overflow: hidden;
+            min-height: 16px !important;
+        }
+
+        .resourceType summary {
+            max-height: 20px;
+            width: 100%;
+            white-space: nowrap;
+        }
+
+        .summary-label {
+            margin-left: 6px;
+            display: inline-flex !important;
+            align-items: center;
+            width: calc(100% - 14px);
+            justify-content: space-between;
+            /* justify-content: flex-start; */
+        }
+
+        .label {
+            display: flex;
+        }
+
+        .label-left {}
+
+        .label-right {}
+
+
+        .sdpi-item.resourceType .sdpi-item-value,
+        .sdpi-item.resourceType>.sdpi-item-value {
+            white-space: nowrap;
+            overflow: hidden;
+            max-width: 282px;
+            min-height: 20px !important;
+        }
+
+        .sdpi-item.resource .sdpi-item-value {
+            margin-right: 0px;
+            min-height: 20px;
+            border-bottom: 0.5px dashed var(--sdpi-bordercolor);
+        }
+
+        .sdpi-item[type="checkbox"]>.sdpi-item-value>* {
+            margin-top: 0px;
+        }
+
+        .sdpi-item-value.select,
+        .sdpi-item-value>select {
+            margin-right: 0px;
+            margin-left: 4px;
+            padding: 0px 4px;
+        }
+
+        .sdpi-item-value.select option {
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        /* optgroup {
+            font-weight: 500;
+            font-style: normal;
+        } */
+        optgroup:not(option) {
+            font-weight: 300;
+            font-style: italic;
+            color: #cccccc;
+        }
+
+        optgroup option {
+            font-weight: 400;
+            font-style: normal;
+        }
+
+         /* .sdpi-item-value.select option.noline:disabled { */
+        .sdpi-item-value.select option.noline:disabled {
+            font-size: 4px;
+            color: blue;
+            background-color: transparent;
+        }
+
+
+        .sdpi-item-value.select option:disabled {
+            color: #555;
+            font-size: 0.5px;
+        }
+
+       
+        .sdpi-item[type="radio"]:first-of-type,
+        .sdpi-item[type="checkbox"]:first-of-type {
+            margin-top: 0px;
+        }
+
+        .flex {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .flex .sdpi-item-child {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sdpi-test,
+        .sdpi-item-value {
+            margin-right: 0px;
+        }
+
+        .sdpi-heading {
+            width: 360px;
+            /* width: calc(100% - 16px); */
+        }
+
+        .invisible {
+            visibility: hidden;
+        }
+
+        .closeoverlay {
+            position: relative;
+            /* width: 90%; */
+            background-color: var(--sdpi-input);
+            display: flex;
+            align-items: center;
+        }
+
+        .closeoverlay input {
+            min-height: 26px;
+            min-width: 207px;
+            padding: 0px 8px;
+            padding-left: 26px;
+            border-radius: 3px;
+        }
+
+        .closeoverlay .kc_search,
+        .closeoverlay .kc_close {
+            position: absolute;
+            right: 10px;
+            z-index: 1000;
+        }
+
+        .closeoverlay .kc_search {
+            left: 10px;
+            right: auto;
+        }
+
+        .tiny .closeoverlay input {
+            min-height: 16px;
+            ;
+        }
+
+        .tiny .closeoverlay .kc_close {
+            scale: 0.8;
+            right: 4px;
+            top: 1px;
+        }
+
+        .kc_icon {
+            width: 16px;
+            height: 16px;
+            background: var(--sdpi-background) url(./css/close.svg) no-repeat 96% center !important;
+            -webkit-transition-duration: .1s;
+            transition-duration: .1s;
+            z-index: 1000;
+            opacity: .7;
+        }
+
+        .archetype {
+            /* display: inline-block; */
+            width: 14px;
+            height: 14px;
+            opacity: .7;
+            /* color: var(--sdpi-highlight); */
+            /* background-color: var(--sdpi-highlight); */
+        }
+
+        .showfeedback {
+            color: #c9c9c9;
+            opacity: .7;
+        }
+
+
+        .showfeedback:hover,
+        .archetype:hover,
+        .kc_icon:hover {
+            opacity: 1;
+        }
+
+        .showfeedback:active,
+        .archetype:active,
+        .kc_icon:active {
+            opacity: 0.4;
+        }
+
+        .kc_search {
+            pointer-events: none !important;
+            background: var(--sdpi-background) url(./css/search.svg) no-repeat 96% center !important;
+        }
+
+        .kc_close {
+            background: var(--sdpi-background) url(./css/close.svg) no-repeat 96% center !important;
+        }
+
+        .kc_question {
+            margin-left: 8px;
+            background: transparent url(./css/questionmark.svg) no-repeat right center !important;
+        }
+
+        .kc_sort {
+            width: 24px;
+            height: 24px;
+            display: inline-block;
+            background: transparent url(./css/sort.svg) no-repeat right center !important;
+        }
+
+        .kc_sort.desc {
+            /* rotate: 180deg; */
+            transform: scaleY(-1);
+        }
+
+        /* .kc_search:hover {
+            opacity: .7;
+        } */
+        .tiny select,
+        .tiny>select,
+        .tiny select>option,
+        .tiny input {
+            font-size: 8pt;
+            max-width: 160px;
+            min-width: 40px;
+            border-radius: 5px;
+            box-shadow: rgba(0, 0, 0, .25) 1px 1px 2px;
+            margin: 0px;
+            flex-grow: 1;
+        }
+
+        .tiny {
+            min-height: 18px !important;
+            white-space: nowrap;
+            display: inline-flex;
+        }
+
+        .tiny div {
+            display: inline-block;
+            white-space: nowrap;
+            min-height: 18px;
+            height: 18px;
+        }
+
+        .tiny input {
+            max-width: 96px !important;
+            border-radius: 1px;
+            padding: 2px 4px;
+        }
+
+        .tiny .sdpi-item-value {
+            position: relative;
+        }
+
+        .tiny select#what {
+            /* max-width: 60px; */
+        }
+
+        .tiny select#operator {
+            /* max-width: 74px; */
+        }
+
+
+        .filter {
+            position: sticky;
+            top: 0;
+            background-color: var(--sdpi-bgcolor);
+            z-index: 10;
+        }
+
+        dialog {
+            z-index: 1000;
+            background: var(--sdpi-bgcolor);
+            color: #9a9a9a;
+            border-radius: 10px;
+            border: 1px solid var(--sdpi-background);
+            box-shadow: 1px 0px 7px rgba(0, 0, 0, .7);
+        }
+
+        h3 div {
+            font-size: 9pt;
+            font-weight: normal;
+            display: inline;
+            margin-left: 12px;
+        }
+
+        #bridgenotfound,
+        #notconnected {
+            position: absolute;
+            left: 0;
+            top: 0px;
+            right: 0px;
+            bottom: 0px;
+            background: var(--sdpi-bgcolor) url(../actions/common/not_connected_icon.svg) no-repeat center center;
+        }
+
+        #bridgenotfound {
+            opacity: .7;
+            top: 36px;
+        }
+
+        #debugStuff {
+
+        }
+
+        /* dialog * {
+            font-size: 9pt;
+        } */
+    </style>
+    <link rel="stylesheet" type="text/css" href="css/colorPI.css" />
+    <link rel="stylesheet" type="text/css" href="css/cyclePI.css" />
+    <link rel="stylesheet" type="text/css" href="css/pi.css" />
+    <script src="js/dynamic-styles.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/philips/meethue.js"></script>
+    <script src="js/tooltips.js"></script>
+    <script src="js/pi.js"></script>
+    <script src="js/powerPI.js"></script>
+    <script src="js/colorPI.js"></script>
+    <script src="js/cyclePI.js"></script>
+    <script src="js/temperaturePI.js"></script>
+    <script src="js/brightnessPI.js"></script>
+    <script src="js/brightnessRelPI.js"></script>
+    <script src="js/temperatureRelPI.js"></script>
+    <script src="js/scenePI.js"></script>
+    <script src="js/debugPI.js"></script>
+    <script src="js/main.js"></script>
+</head>
+
+<body>
+
+    <!-- Property Inspector -->
+    <div class="sdpi-wrapper" id="pi">
+        <!-- Bridge select -->
+        <div class="sdpi-item" id="bridges">
+            <div class="sdpi-item-label" id="bridge-label"></div>
+            <select class="sdpi-item-value select" id="bridge-select">
+                <option id="no-bridges" value="no-bridges"></option>
+                <!-- following is a big hack to make the Qt dropdown to look a little bit less bad -->
+                <option disabled></option>
+                <option disabled class='noline'></option>
+                <option id="add-bridge" value="add"></option>
+                <option disabled class='noline'></option>
+                <option id="remove-bridge" class="remove-bridge" value="remove"></option>
+                <option disabled class='remove-bridge noline'></option>
+                <option disabled></option>
+            </select>
+        </div>
+        <!-- Light/Group select -->
+        <div class="sdpi-item" id="xlights">
+            <div class="sdpi-item-label" id="lights-label"></div>
+            <select class="sdpi-item-value select" id="light-select">
+                <optgroup id="rooms">
+                    <option disabled class='noline'></option>
+                    <option id="no-rooms" value="no-rooms"></option>
+                    <option disabled class='noline'></option>
+                </optgroup>
+                <optgroup id="zones">
+                    <option disabled class='noline'></option>
+                    <option id="no-zones" value="no-zones"></option>
+                    <option disabled class='noline'></option>
+                </optgroup>
+                <optgroup id="lights">
+                    <option disabled class='noline'></option>
+                    <option id="no-lights" value="no-lights"></option>
+                    <option disabled class='noline'></option>
+                </optgroup>
+                <optgroup id="groups">
+                    <option disabled class='noline'></option>
+                    <option id="no-groups" value="no-groups"></option>
+                    <option disabled class='noline'></option>
+                </optgroup>
+            </select>
+        </div>
+        <!-- <div type="carousel" class="sdpi-item" id="mycarousel">
+            <div type="carousel" class="card-carousel-wrapper">
+                <div disabled="disabled" class="card-carousel--nav__left"></div>
+                <div class="card-carousel">
+                    <div class="card-carousel--overflow-container">
+                        <div class="card-carousel-cards" style="transform: translateX(0px);">
+                            <div class="card-carousel--card" value="Game Capture"><img src="../actions/multi-state/assets/keyimage.svg">
+                                <div class="card-carousel--card--footer">Game Capture</div>
+                            </div>
+                            <div class="card-carousel--card" value="Control Center"><img src="../actions/color-cycle/keyimage.svg">
+                                <div class="card-carousel--card--footer">Control Center</div>
+                            </div>
+                            <div class="card-carousel--card" value="Green Screen"><img src="action/images/gs.png">
+                                <div class="card-carousel--card--footer">Green Screen</div>
+                            </div>
+                            <div class="card-carousel--card" value="Key Creator"><img src="action/images/kc.png">
+                                <div class="card-carousel--card--footer">Key Creator</div>
+                            </div>
+                            <div class="card-carousel--card" value="HD60 Pro"><img src="action/images/hd60spro.png">
+                                <div class="card-carousel--card--footer">HD60 Pro</div>
+                            </div>
+                            <div class="card-carousel--card" value="HD60"><img src="action/images/hd60s.png">
+                                <div class="card-carousel--card--footer">HD60</div>
+                            </div>
+                            <div class="card-carousel--card" value="Stream Deck"><img src="action/images/sd.png">
+                                <div class="card-carousel--card--footer">Stream Deck</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-carousel--nav__right"></div>
+            </div>
+        </div> -->
+        <!-- Placeholder for more UI elements -->
+        <div id="placeholder"></div>
+        <!-- Common Action settings -->
+        <div type="checkbox" class="sdpi-item" id="multi-items">
+            <div class="sdpi-item-label" id="show-label">Show</div>
+            <div class="sdpi-item-value min100">
+                <div class="sdpi-item-child hidden" id="showMiniSlider">
+                    <input id="show-minislider-input" type="checkbox" />
+                    <label for="show-minislider-input" class="sdpi-item-label">
+                        <span></span>Mini-Slider
+                    </label>
+                </div>
+                <div class="sdpi-item-child hidden" id="showArchetype">
+                    <input id="show-archetype-input" type="checkbox">
+                    <label for="show-archetype-input" class="sdpi-item-label">
+                        <!-- <span></span>Mini-Icon<smaller>( Archetype )</smaller> -->
+                        <span></span>Mini-Icon
+                    </label>
+                </div>
+                <div class="sdpi-item-child hidden" id="showColorTags">
+                    <input id="show-showcolortags-input" type="checkbox">
+                    <label for="show-showcolortags-input" class="sdpi-item-label">
+                        <span></span>Color Tags
+                        <!-- <span></span>Color Tags<smaller>( Color )</smaller> -->
+                    </label>
+                </div>
+                <div class="sdpi-item-child hidden" id="useColor">
+                    <input id="useColor-input" type="checkbox">
+                    <label for="useColor-input" class="sdpi-item-label">
+                        <span></span>Color
+                    </label>
+                </div>
+                <!-- <div class="sdpi-item-child">
+                    <input id="days4" type="checkbox" value="Thursday">
+                    <label for="days4" class="sdpi-item-label">
+                        <span></span>Thursday
+                    </label>
+                </div>
+
+               <div class="sdpi-item-child">
+                    <input id="days5" type="checkbox" value="Friday">
+                    <label for="days5" class="sdpi-item-label">
+                        <span></span>Friday
+                    </label>
+                </div>
+
+                <div class="sdpi-item-child">
+                    <input id="days6" type="checkbox" value="Saturday">
+                    <label for="days6" class="sdpi-item-label">
+                        <span></span>Saturday
+                    </label>
+                </div> -->
+            </div>
+        </div>
+        <div class="sdpi-item" id="debug-items">
+            <div class="sdpi-item-label" id="debug-label">Debug</div>
+            <select class="sdpi-item-value select" id="debug-menu">
+                <!-- following is a big hack to make the Qt dropdown to look a little bit less bad -->
+                <option disabled></option>
+                <option disabled class='noline'></option>
+                <option class="lights-info" value="lights-info">Lights Info...</option>
+                <option disabled class='noline'></option>
+                <option class="data-info" value="data-info">Discovery Info...</option>
+                <option disabled class='noline'></option>
+                <option class="export-icon" value="exportIcon">Export Icon</option>
+                <option disabled class='noline'></option>
+                <option disabled></option>
+                <option disabled class='noline'></option>
+                <option class="export-icon" value="restart">Restart</option>
+                <option disabled class='noline'></option>
+                <option disabled></option>
+            </select>
+        </div>
+        <!-- <div class="sdpi-item" id="debugStuff">
+            <div class="sdpi-item-label empty"></div>
+            <div class="sdpi-item-value">
+                <button id="lights-info" class="button">Lights Info...</button>
+                <button id="export-icon" class="button">Export Icon...</button>
+            </div>
+            
+        </div -->
+
+    </div>
+    <!-- Floating tooltips element -->
+    <div class="sdpi-info-label hidden" style="top: -1000px" data-value=""></div>
+    <div id="notconnected" class="hidden"></div>
+    <div id="bridgenotfound" class="hidden"></div>
+    <dialog id="dialog"></dialog>
+
+</body>
+
+</html>

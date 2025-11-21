@@ -1,0 +1,45 @@
+{
+    "name": "com.elgato.philipshue",
+    "version": "2.0.0",
+    "description": "",
+    "type": "module",
+    "main": "index.js",
+    "scripts": {
+        "test": "echo \"Error: no test specified\" && exit 1",
+        "lint": "eslint ./src --ext .js --max-warnings 0",
+        "jsdoc": "jsdoc -r ./src/*",
+        "doctest": "jsdoc -r --verbose ./src/*",
+        "build": "node esbuild.js",
+        "builddist": "npm run build && node create-symlink.js dist && npm run restart",
+        "src": "node create-symlink.js && npm run restart",
+        "symdist": "node create-symlink.js dist",
+        "symsrc": "node create-symlink.js",
+        "restart": "streamdeck s com.elgato.philipshue && streamdeck r com.elgato.philipshue"
+    },
+    "scriptsOld": {
+        "test": "echo \"Error: no test specified\" && exit 1",
+        "postinstall": "git apply _patches/hue.patch"
+    },
+    "author": "",
+    "license": "ISC",
+    "dependencies": {
+        "@gravitysoftware/dnssd": "^0.5.3",
+        "chroma-js": "^2.4.2",
+        "save": "^2.9.0",
+        "stream-json": "^1.8.0",
+        "svgson": "^5.3.1",
+        "ws": "^8.18.0"
+    },
+    "devDependencies": {
+        "@stylistic/eslint-plugin": "^1.1.0",
+        "dotenv": "^16.3.1",
+        "esbuild": "^0.18.17",
+        "esbuild-plugin-copy": "^2.1.1",
+        "eslint": "^8.52.0",
+        "eslint-config-prettier": "^9.0.0",
+        "eslint-plugin-jsdoc": "^46.8.2"
+    },
+    "volta": {
+        "node": "20.5.1"
+    }
+}
