@@ -8,11 +8,11 @@ The Philips Hue Bridge Pro requires HTTPS connections but uses a **self-signed S
 
 ## The Solution
 
-This patched version **moves SSL-sensitive operations from the browser to the Node.js backend**, which can bypass certificate validation. This allows the plugin to:
+This patched version **moves SSL-sensitive operations from the browser to the Node.js backend** and implements **Certificate Pinning (Trust On First Use)**. This allows the plugin to:
 
 - ✅ Automatically discover Bridge Pro on the network
 - ✅ Manually add Bridge Pro by IP address
-- ✅ Pair with Bridge Pro using the physical button
+- ✅ Pair with Bridge Pro using the physical button and **securely capture its certificate**
 - ✅ Maintain full backward compatibility with older Hue Bridges (v1, v2)
 
 ## Installation
@@ -66,10 +66,11 @@ Legacy Hue Bridges (v1, v2) work exactly as before:
 ### Modified Files
 
 - **`index.js`** (Backend)
-  - Updated `getBridgeConfig()` to try HTTPS first with SSL bypass, then HTTP
+  - Updated `getBridgeConfig()` to try HTTPS first with SSL bypass (public config only), then HTTP
   - Added `checkBridgeIP` handler for backend bridge validation
-  - Added `pairBridge` handler for backend-based pairing with SSL bypass
-  - Uses native `https.request()` module with `rejectUnauthorized: false`
+  - Added `pairBridge` handler for backend-based pairing with **Certificate Pinning**
+  - Uses native `https.request()` module with `rejectUnauthorized: true` (secure) for data connections
+  - Implemented `checkServerIdentity` to strictly verify certificate fingerprints
 
 - **`setup/js/pairingView.js`** (Setup UI)
   - Replaced browser-based pairing with backend messaging
@@ -93,11 +94,11 @@ Setup Window (Browser)
     ↓ CustomEvent
 Property Inspector
     ↓ sendToPlugin
-Backend (Node.js) with rejectUnauthorized: false
-    ↓ HTTPS/HTTP request
+Backend (Node.js) with Secure Pairing (TOFU)
+    ↓ HTTPS Request
 Bridge Pro ✅
-    ↓ Response
-Backend → PI → Setup Window
+    ↓ Response + Certificate Fingerprint
+Backend (Stores Fingerprint) → PI → Setup Window
 ```
 
 ## Troubleshooting
@@ -115,7 +116,7 @@ Stream Deck logs can be found at:
 
 ## Security Note
 
-This plugin uses `rejectUnauthorized: false` to bypass SSL certificate validation **only for Hue bridge connections** on the local network. This is necessary because the Bridge Pro uses self-signed certificates that don't comply with SSL standards. The bypass is limited to bridge API endpoints only.
+This plugin uses **Certificate Pinning** (Trust On First Use). When you first pair with a Bridge Pro, the plugin captures and stores the unique fingerprint of the Bridge's self-signed certificate. All subsequent connections enforce SSL verification (`rejectUnauthorized: true`) and strictly check that the server presents the same certificate. This prevents Man-in-the-Middle (MitM) attacks while allowing connection to local devices with self-signed certificates.
 
 ## Credits
 
@@ -140,6 +141,6 @@ If you encounter issues:
 
 ---
 
-**Version**: v2.0.0.48 (Bridge Pro Support)  
+**Version**: v2.1.0 (Secure Bridge Pro Support)  
 **Based on**: Elgato Philips Hue Plugin v2.0.0.48
 

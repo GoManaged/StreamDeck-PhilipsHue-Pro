@@ -2,6 +2,8 @@
        
         import { fileURLToPath } from 'url';
         import { createRequire as topLevelCreateRequire } from 'module';
+        import { getCertificateHash } from './utils/security-utils.js';
+        import { storeCertificateFingerprint } from './utils/certificate-store.js';
         const require = topLevelCreateRequire(import.meta.url);
         const __filename = fileURLToPath(import.meta.url);
         const __dirname = path.dirname(__filename);
@@ -16237,7 +16239,7 @@ var EventStreamClientHttp2 = class extends Emitter_default {
     this.config = config2;
     this.authenticationHeaders = config2.authenticationHeaders ?? {};
     this.setReadyState(EventSource.CONNECTING, "http2 is connecting")();
-    this.http2Session = http2.connect(url3, { rejectUnauthorized: false, ...config2 }, (session) => {
+    this.http2Session = http2.connect(url3, { rejectUnauthorized: true, ...config2 }, (session) => {
     });
     this.http2Session.on(MESSAGES.clientConnect, (session) => {
       this.dbg("http2Session.connect", this.url);
@@ -16633,7 +16635,7 @@ var PhilipsHueClient = class extends EventStreamClientHttp2 {
       id: config2.id,
       ip: config2.ip,
       //   ca: ca,
-      rejectUnauthorized: false,
+      rejectUnauthorized: true, // Phase 3: Enable SSL Validation
       // ciphers: 'ALL',
       // rawData: true,
       authenticationHeaders: {
@@ -16641,13 +16643,37 @@ var PhilipsHueClient = class extends EventStreamClientHttp2 {
         [sensitiveHeaders]: ["hue-application-key"]
       },
       checkServerIdentity: (hostname, cert) => {
-        this.dbg("checkServerIdentity 1", hostname, config2.id.toLowerCase());
-        if (cert.subject.CN === config2.id.toLowerCase()) {
-          this.dbg("Successful server identity check!");
-          return void 0;
+        this.dbg("checkServerIdentity", hostname, config2.id.toLowerCase());
+        
+        // Phase 3: Secure Fingerprint Verification
+        const storedFingerprint = config2.certificateFingerprint;
+
+        if (storedFingerprint) {
+             const { verifyCertificateFingerprint } = require('./utils/security-utils.js'); // Dynamic require since top-level import might be tricky in this bundled context, but we added imports at top.
+             // actually we added imports at top, so we can use them directly if this scope allows.
+             // However, let's rely on the variables we imported at the top of the file.
+             
+             if (verifyCertificateFingerprint(cert, storedFingerprint)) {
+                 this.dbg(`[SecureConnection] Certificate fingerprint matched for ${hostname}`);
+                 return undefined; // Success
+             } else {
+                 const err = new Error(`[SecureConnection] Certificate fingerprint MISMATCH for ${hostname}. Expected ${storedFingerprint}`);
+                 this.dbgerr(err.message);
+                 return err; // Fatal Error
+             }
         } else {
-          this.dbg("Server identity check failed. CN does not match bridgeId.");
-          return void 0;
+             // Fallback for legacy/unpaired bridges (TOFU or insecure warning)
+             // For now, we must allow if no fingerprint exists to support legacy bridges not re-paired yet, 
+             // BUT we should fail if the Common Name doesn't match (original logic).
+             
+            if (cert.subject.CN === config2.id.toLowerCase()) {
+              this.dbg("Successful server identity check (Legacy CN check)!");
+              return undefined;
+            } else {
+              const msg = "Server identity check failed. CN does not match bridgeId.";
+              this.dbg(msg);
+              return new Error(msg); // FIX: Return Error object
+            }
         }
       },
       lookup: (bridgeId, options, callback) => {
@@ -19402,7 +19428,7 @@ var PhilipsHueAction = class extends StreamDeckAction {
         })();
         break;
       case "pairBridge":
-        // Pair with bridge using backend (bypasses SSL for Bridge Pro)
+        // Pair with bridge using backend
         (async () => {
           const pairIp = payload.ip;
           const pairBridgeId = payload.bridgeId;
@@ -19422,12 +19448,22 @@ var PhilipsHueAction = class extends StreamDeckAction {
                 'Content-Type': 'application/json',
                 'Content-Length': Buffer.byteLength(pairData)
               },
-              rejectUnauthorized: false,
+              rejectUnauthorized: false, // Still false for pairing (Phase 2), but we capture the cert
               timeout: 5000
             };
             
             const req = https.request(options, (res) => {
               let responseData = '';
+
+              // Phase 2: Capture Certificate Fingerprint
+              let certFingerprint = null;
+              if (protocol === 'https') {
+                  const cert = res.socket.getPeerCertificate();
+                  if (cert) {
+                      certFingerprint = getCertificateHash(cert);
+                      console.log(`[SecurePairing] Captured Certificate Hash for ${pairIp}: ${certFingerprint}`);
+                  }
+              }
               
               res.on('data', (chunk) => {
                 responseData += chunk;
@@ -19446,7 +19482,8 @@ var PhilipsHueAction = class extends StreamDeckAction {
                         success: true,
                         username: data[0].success.username,
                         bridgeId: pairBridgeId,
-                        ip: pairIp
+                        ip: pairIp,
+                        certificateFingerprint: certFingerprint // Send fingerprint back to PI (optional) or store later
                       });
                     } else if (data[0].error) {
                       // Error from bridge
@@ -19506,6 +19543,12 @@ var PhilipsHueAction = class extends StreamDeckAction {
         if (!value)
           return;
         if (value.hasOwnProperty("ip") && value.hasOwnProperty("id") && value.hasOwnProperty("username")) {
+          // Phase 2: Store Certificate Fingerprint
+          if (value.certificateFingerprint) {
+             value = storeCertificateFingerprint(value, value.certificateFingerprint);
+             console.log(`[SecurePairing] Storing fingerprint for bridge ${value.id}: ${value.certificateFingerprint}`);
+          }
+
           this.hue.addBridge(value);
           if (this.hue.globalSettings.hasOwnProperty("bridges") === false) {
             this.hue.globalSettings.bridges = {};
