@@ -16165,6 +16165,11 @@ var EventStreamClientHttp2 = class extends Emitter_default {
   #readyState = EventSource.CONNECTING;
   // eventStream = null;
   #isConnecting = false;
+  // Keep-alive ping mechanism to prevent idle connection timeouts
+  #pingInterval = null;
+  #pingIntervalMs = 30000; // Ping every 30 seconds to keep connection alive
+  #consecutivePingFailures = 0;
+  #maxPingFailures = 3; // Reconnect after 3 consecutive failures
   constructor(clientId) {
     super();
     const myLogger = QuickLogger.applyLogger(this, `${this.constructor.name} ${clientId}`);
@@ -16173,6 +16178,41 @@ var EventStreamClientHttp2 = class extends Emitter_default {
     this.eventSource.on("message", (msg) => {
       this.emit("data", msg);
     });
+  }
+  // Start periodic keep-alive pings
+  startPingInterval() {
+    this.stopPingInterval(); // Clear any existing interval
+    this.#consecutivePingFailures = 0;
+    this.dbg(`Starting keep-alive ping interval (${this.#pingIntervalMs}ms)`);
+    this.#pingInterval = setInterval(() => {
+      if (!this.http2Session || this.http2Session.closed || this.http2Session.destroyed) {
+        this.dbg("Keep-alive: Session not available, stopping ping interval");
+        this.stopPingInterval();
+        return;
+      }
+      this.ping("keepaliv", (result) => {
+        if (result.error) {
+          this.#consecutivePingFailures++;
+          this.dbg(`Keep-alive ping failed (${this.#consecutivePingFailures}/${this.#maxPingFailures}):`, result.error.message);
+          if (this.#consecutivePingFailures >= this.#maxPingFailures) {
+            this.dbg("Keep-alive: Max ping failures reached, triggering reconnect");
+            this.stopPingInterval();
+            this.emit("session.pingFailed", { failures: this.#consecutivePingFailures });
+          }
+        } else {
+          this.#consecutivePingFailures = 0;
+          this.dbg(`Keep-alive ping OK (${result.duration}ms)`);
+        }
+      });
+    }, this.#pingIntervalMs);
+  }
+  // Stop keep-alive pings
+  stopPingInterval() {
+    if (this.#pingInterval) {
+      clearInterval(this.#pingInterval);
+      this.#pingInterval = null;
+      this.dbg("Keep-alive ping interval stopped");
+    }
   }
   get readyState() {
     return this.#readyState;
@@ -16215,6 +16255,7 @@ var EventStreamClientHttp2 = class extends Emitter_default {
   }
   /* STATUS */
   disconnect() {
+    this.stopPingInterval(); // Stop keep-alive pings on disconnect
     this.setReadyState(EventSource.CLOSED, "disconnect")();
   }
   // does not work
@@ -16241,12 +16282,15 @@ var EventStreamClientHttp2 = class extends Emitter_default {
     });
     this.http2Session.on(MESSAGES.clientConnect, (session) => {
       this.dbg("http2Session.connect", this.url);
+      this.startPingInterval(); // Start keep-alive pings when connected
       this.emit(MESSAGES.clientConnect, session);
     });
     this.http2Session.on("error", (error3) => {
       this.dbg('[err]:4 EVST client received "error" from http2Session', this.url, error3);
+      this.stopPingInterval(); // Stop pings on error
     });
     this.http2Session.on("close", () => {
+      this.stopPingInterval(); // Stop pings when session closes
       this.setReadyState(EventSource.CLOSED, "http2Session.close")();
       this.dbg('[err]:5 http2Session received "close" from http2 [ignored - just show for debugging, but forwarded to client]', this.url);
       this.emit("session.close");
@@ -16607,6 +16651,17 @@ var PhilipsHueClient = class extends EventStreamClientHttp2 {
       } else {
         this.disconnect();
       }
+    });
+    // Handle keep-alive ping failures - auto-reconnect
+    this.on("session.pingFailed", (data) => {
+      this.dbg(`Keep-alive ping failed after ${data.failures} attempts, reconnecting...`);
+      // Small delay before reconnect to avoid rapid reconnection loops
+      setTimeout(() => {
+        if (!this.connected && this.url && this.config) {
+          this.dbg("Attempting automatic reconnection due to ping failure");
+          this.reconnect();
+        }
+      }, 2000);
     });
   }
   // end constructor

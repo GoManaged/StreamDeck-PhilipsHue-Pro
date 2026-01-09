@@ -14,6 +14,7 @@ This patched version **moves SSL-sensitive operations from the browser to the No
 - ✅ Manually add Bridge Pro by IP address
 - ✅ Pair with Bridge Pro using the physical button
 - ✅ Maintain full backward compatibility with older Hue Bridges (v1, v2)
+- ✅ Added ping keep alive for Hue Pro, prevents idle HTTP connection drops (Buttons needing to be pressed a few times to wake up the Stream Deck)
 
 ## Installation
 
